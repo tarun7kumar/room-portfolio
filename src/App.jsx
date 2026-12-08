@@ -12,6 +12,10 @@ import SectionPlaceholder from './components/SectionPlaceholder.jsx';
 import SkillsPage from './components/SkillsPage.jsx';
 import { MusicProvider, useMusic } from './context/MusicContext.jsx';
 import { ROOM_HOTSPOTS } from './data/roomHotspots.js';
+import {
+  resolveHotspotIdFromPath,
+  useRoomExploration,
+} from './hooks/useRoomExploration.js';
 import { useRouter } from './hooks/useRouter.js';
 
 const DevBoundaryTracer = import.meta.env.DEV
@@ -50,6 +54,8 @@ function PortfolioShell() {
   const { pathname, navigate } = useRouter();
   const { openPlayer } = useMusic();
   const [isConnectOpen, setIsConnectOpen] = useState(false);
+  const { visitedList, markVisited, hintDismissed, markHintDone } =
+    useRoomExploration();
 
   const isDrawMode =
     import.meta.env.DEV &&
@@ -65,6 +71,11 @@ function PortfolioShell() {
   // Clicking the iPod or phone hotspot opens its overlay right above the current view
   const handleNavigate = useCallback(
     (to) => {
+      const targetHotspotId = resolveHotspotIdFromPath(to);
+      if (targetHotspotId) {
+        markVisited(targetHotspotId);
+        markHintDone();
+      }
       if (to === '/music') {
         openPlayer();
         return;
@@ -75,7 +86,7 @@ function PortfolioShell() {
       }
       navigate(to);
     },
-    [navigate, openPlayer]
+    [markVisited, navigate, openPlayer]
   );
 
   const handleCloseConnect = useCallback(() => {
@@ -86,13 +97,18 @@ function PortfolioShell() {
   }, [pathname, navigate]);
 
   // Direct /music and /contact visits open their overlays over the blurred bedroom
+  // and mark directly visited routes as explored.
   useEffect(() => {
+    const hotspotId = resolveHotspotIdFromPath(pathname);
+    if (hotspotId) {
+      markVisited(hotspotId);
+    }
     if (pathname === '/music') {
       openPlayer();
     } else if (pathname === '/contact') {
       setIsConnectOpen(true);
     }
-  }, [pathname, openPlayer]);
+  }, [pathname, markVisited, openPlayer]);
 
   // Keep browser Back/Forward navigation synchronized with Connect overlay state
   useEffect(() => {
@@ -200,7 +216,12 @@ function PortfolioShell() {
         className="route-enter h-dvh w-screen max-w-full overflow-hidden bg-paper text-ink"
       >
         <h1 className="sr-only">byT — Interactive Illustrated Room Portfolio</h1>
-        <RoomCanvas onNavigate={handleNavigate} />
+        <RoomCanvas
+          onNavigate={handleNavigate}
+          visitedList={visitedList}
+          hintDismissed={hintDismissed}
+          onHintDone={markHintDone}
+        />
       </main>
     );
   }
