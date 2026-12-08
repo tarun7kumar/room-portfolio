@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>byT — Interactive Portfolio</title>
+    <meta
+      name="description"
+      content="byT (byTarun) — An interactive illustrated room portfolio."
+    />
+    <meta name="theme-color" content="#F5F3EE" />
+
+    <!-- Google Fonts: Bricolage Grotesque, DM Sans, IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Preload the primary room illustration for immediate LCP -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/room-1920.avif"
+      imagesrcset="/images/room-1280.avif 1280w, /images/room-1920.avif 1920w, /images/room-2717.avif 2717w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

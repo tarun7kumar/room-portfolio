@@ -1,0 +1,389 @@
+@import "tailwindcss";
+
+@theme static {
+  /* Finalized byT Color Palette */
+  --color-paper: #F5F3EE;
+  --color-ink: #171717;
+  --color-accent: #D95B35;
+  --color-concrete: #D9D6CF;
+  --color-muted: #77736D;
+  --color-surface: #FFFFFF;
+
+  /* Finalized byT Typography */
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Room master illustration coordinate space (16:9) */
+  --aspect-room: 2717 / 1529;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+  }
+}
+
+/* Edge-to-edge full-viewport framing for the 2717:1529 (16:9) room illustration.
+   Uses contain on portrait/narrow screens so no objects crop horizontally, and
+   top-weighted cover (50% 28%) on landscape/desktop screens so there are zero side gaps
+   while keeping wall frames, certificates, desk, bed, and phone completely visible. */
+.room-stage {
+  position: relative;
+  width: min(100%, calc(100dvh * 2717 / 1529));
+  aspect-ratio: 2717 / 1529;
+}
+
+@media (min-aspect-ratio: 145 / 100) {
+  .room-stage {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    width: max(100%, calc(100dvh * 2717 / 1529));
+    aspect-ratio: 2717 / 1529;
+    transform: translate(-50%, -28%);
+  }
+}
+
+.room-overlay-transition {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.room-label-transition {
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hotspot-trigger:focus-visible .hotspot-focus-ring {
+  opacity: 0.7;
+}
+
+@keyframes routeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-enter {
+  animation: routeEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ipiReveal {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.055);
+  }
+  to {
+    clip-path: inset(0 0 0 0%);
+    transform: scale(1);
+  }
+}
+
+.ipi-reveal {
+  animation: ipiReveal 650ms cubic-bezier(0.25, 0.75, 0.2, 1) both;
+}
+
+/* Subtle manga halftone dot patterns matching editorial references */
+.halftone-corner {
+  background-image: radial-gradient(#171717 1px, transparent 1px);
+  background-size: 6px 6px;
+  mask-image: radial-gradient(circle at top right, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at top right, #000 0%, transparent 72%);
+}
+
+.halftone-surface {
+  background-image: radial-gradient(rgba(23, 23, 23, 0.14) 1px, transparent 1px);
+  background-size: 7px 7px;
+}
+
+/* Subtle photocopy paper grain for vintage printed surfaces (never placed over screenshots or borders) */
+.photocopy-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Gentle hand-inked treatment reserved selectively for SVG icons and small decorative marks */
+.ink-detail {
+  filter: url(#ink-detail);
+}
+
+/* Continuous structural card/button outline with subtle printed-ink irregularity (no line breaks) */
+.ink-card-frame {
+  border-radius: 16px 17px 16px 15px / 15px 16px 17px 16px;
+}
+
+.ink-pill {
+  border-radius: 9999px 9999px 9999px 9999px;
+}
+
+/* Subtle full-section warm-grey square paper grid for the About page */
+.about-grid-full {
+  background-image:
+    linear-gradient(to right, rgba(119, 115, 109, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(119, 115, 109, 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0%,
+    #000 10%,
+    #000 90%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0%,
+    #000 10%,
+    #000 90%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+@keyframes aboutPortraitEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aboutUpReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aboutStrokeDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.about-portrait-enter {
+  animation: aboutPortraitEnter 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.about-heading-enter {
+  animation: aboutUpReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.about-underline-stroke {
+  stroke-dasharray: 1;
+  animation: aboutStrokeDraw 460ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+
+.about-underline-stroke-secondary {
+  stroke-dasharray: 1;
+  animation: aboutStrokeDraw 380ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+}
+
+.about-copy-1 {
+  animation: aboutUpReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.about-copy-2 {
+  animation: aboutUpReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
+/* Responsive portrait height/aspect fit extending cleanly to ~8px from section bottom on tablet/desktop */
+.about-portrait-img {
+  width: 100%;
+  max-width: 340px;
+  max-height: 62dvh;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .about-portrait-img {
+    max-width: 400px;
+    max-height: 66dvh;
+  }
+}
+
+@media (min-width: 768px) {
+  .about-portrait-img {
+    width: min(108%, calc((100dvh - 84px) * 1701 / 2081));
+    max-width: none;
+    max-height: calc(100dvh - 84px);
+    height: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-portrait-img {
+    width: min(118%, calc((100dvh - 84px) * 1701 / 2081));
+  }
+}
+
+@media (min-width: 1280px) {
+  .about-portrait-img {
+    width: min(122%, calc((100dvh - 84px) * 1701 / 2081));
+  }
+}
+
+/* Soft edge transition where halftone hands emerge on desktop & mobile */
+.about-hands-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 100%);
+}
+
+@media (min-width: 768px) {
+  .about-hands-mask {
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 100%);
+  }
+}
+
+@keyframes skillsMobileFloat {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skills-mobile-float {
+  animation: skillsMobileFloat 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* iPod LCD menu scrollbar & floating mini music player */
+.ipod-menu-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ipod-menu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ipod-menu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(23, 23, 23, 0.45);
+}
+
+.floating-music-pos {
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .floating-music-pos {
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@keyframes musicWavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.music-wave-bar {
+  transform-origin: bottom center;
+  animation: musicWavePulse 760ms ease-in-out infinite;
+}
+
+@keyframes connectScreenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.connect-screen-enter {
+  animation: connectScreenEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes connectScanSweep {
+  0%,
+  100% {
+    top: 14%;
+  }
+  50% {
+    top: 82%;
+  }
+}
+
+.connect-scan-beam {
+  top: 14%;
+}
+
+.connect-scan-beam.is-scanning,
+.group:hover .connect-scan-beam {
+  animation: connectScanSweep 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-overlay-transition,
+  .room-label-transition,
+  .route-enter,
+  .ipi-reveal,
+  .focus-nav-motion,
+  .modal-backdrop-motion,
+  .modal-card-motion,
+  .archive-card-motion,
+  .resume-img-motion,
+  .skills-motion,
+  .skills-mobile-float,
+  .floating-music-motion,
+  .music-wave-bar,
+  .connect-screen-enter,
+  .connect-scan-beam,
+  .about-portrait-enter,
+  .about-heading-enter,
+  .about-underline-stroke,
+  .about-underline-stroke-secondary,
+  .about-copy-1,
+  .about-copy-2 {
+    transition: none !important;
+    animation: none !important;
+  }
+}
